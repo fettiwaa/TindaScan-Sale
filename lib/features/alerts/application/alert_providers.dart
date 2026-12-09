@@ -43,7 +43,7 @@ final lowStockNotificationProvider = FutureProvider<int>((ref) async {
   if (user == null || !user.isOwner) return 0;
   try {
     final products = await ref.read(productRepositoryProvider).lowStock();
-    return ref.read(alertServiceProvider).evaluate(products);
+    return await ref.read(alertServiceProvider).evaluate(products);
   } on Object catch (error, stack) {
     // Best-effort; never break the app shell.
     AppLogger.error('Low-stock check', error, stack);

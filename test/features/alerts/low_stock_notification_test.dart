@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tindascan/core/services/local_prefs.dart';
 import 'package:tindascan/core/utils/manila_time.dart';
 import 'package:tindascan/features/alerts/application/alert_providers.dart';
+import 'package:tindascan/features/alerts/application/alert_service.dart';
 import 'package:tindascan/features/alerts/data/notification_service.dart';
 import 'package:tindascan/features/auth/application/session_providers.dart';
 import 'package:tindascan/features/products/data/firestore_product_repository.dart';
+import 'package:tindascan/shared/models/product.dart';
 import 'package:tindascan/shared/providers/firebase_providers.dart';
 
 import '../../helpers/fixtures.dart';
@@ -68,4 +70,36 @@ void main() {
     expect(await c.read(lowStockNotificationProvider.future), 0);
     expect(notifier.shown, isEmpty);
   });
+
+  // Regression: the provider returned evaluate()'s Future without awaiting it,
+  // so an async failure escaped the provider's try/catch.
+  test('an async failure in the alert service resolves to 0', () async {
+    final c = ProviderContainer(
+      overrides: [
+        firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
+        currentUserProvider.overrideWithValue(testOwner),
+        alertServiceProvider.overrideWithValue(_ThrowingAlertService()),
+      ],
+      retry: (_, _) => null,
+    );
+    addTearDown(c.dispose);
+    expect(await c.read(lowStockNotificationProvider.future), 0);
+  });
+}
+
+class _ThrowingAlertService extends AlertService {
+  _ThrowingAlertService()
+    : super(
+        notifier: FakeAlertNotifier(),
+        prefs: MemoryLocalPrefs(),
+        l10n: () => throw UnimplementedError(),
+        clock: DateTime.now,
+        enabled: () => true,
+      );
+
+  @override
+  Future<int> evaluate(List<Product> products) async {
+    await Future<void>.delayed(Duration.zero);
+    throw StateError('notifier unavailable');
+  }
 }
