@@ -147,6 +147,39 @@ void main() {
     expect(Breakpoints.of(1280), WindowSize.expanded);
   });
 
+  group('App bar titles use the type scale', () {
+    // A theme-level title style has no font size of its own (sizes come
+    // from the localized text theme), so titles fell back to 14 and the
+    // large header looked like empty space above a small title.
+    Iterable<double?> titleSizes(WidgetTester tester, String title) => tester
+        .widgetList<RichText>(find.byType(RichText))
+        .where((t) => t.text.toPlainText() == title)
+        .map((t) => t.text.style?.fontSize);
+
+    testWidgets('large app bar title is headlineMedium', (tester) async {
+      await tester.pumpApp(
+        const CustomScrollView(
+          slivers: [SliverAppBar.large(title: Text('Products'))],
+        ),
+      );
+      final text = Theme.of(
+        tester.element(find.byType(SliverAppBar)),
+      ).textTheme;
+      expect(
+        titleSizes(tester, 'Products'),
+        contains(text.headlineMedium!.fontSize),
+      );
+    });
+
+    testWidgets('regular app bar title is titleLarge', (tester) async {
+      await tester.pumpApp(
+        Scaffold(appBar: AppBar(title: const Text('Reports'))),
+      );
+      final text = Theme.of(tester.element(find.byType(AppBar))).textTheme;
+      expect(titleSizes(tester, 'Reports'), [text.titleLarge!.fontSize]);
+    });
+  });
+
   for (final dark in [false, true]) {
     testWidgets('design gallery renders (${dark ? 'dark' : 'light'})', (
       tester,

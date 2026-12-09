@@ -77,8 +77,11 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         elevation: 0,
+        // No titleTextStyle here: the theme's text styles get their font
+        // sizes only when the theme is localized, so a style set here has
+        // none and every title shrank to 14. The defaults already use
+        // titleLarge (and headlineMedium for large app bars).
         centerTitle: false,
-        titleTextStyle: text.titleLarge,
       ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLowest,
