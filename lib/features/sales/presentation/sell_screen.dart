@@ -142,6 +142,8 @@ class _SellScreenState extends ConsumerState<SellScreen> {
         ),
         floatingActionButton: FloatingActionButton.extended(
           key: const Key('scan-fab'),
+          // Unique tag: every shell tab stays alive with its own FAB.
+          heroTag: 'scan-fab',
           onPressed: () => showScannerSheet(context),
           icon: const Icon(Symbols.barcode_scanner_rounded),
           label: Text(l10n.sellScan),

@@ -181,6 +181,8 @@ class _ProductListPaneState extends ConsumerState<_ProductListPane> {
     return Scaffold(
       floatingActionButton: isOwner
           ? FloatingActionButton.extended(
+              // Unique tag: every shell tab stays alive with its own FAB.
+              heroTag: 'products-fab',
               onPressed: () => context.push(AppRoutes.productNew),
               icon: const Icon(Symbols.add_rounded),
               label: Text(l10n.productAdd),

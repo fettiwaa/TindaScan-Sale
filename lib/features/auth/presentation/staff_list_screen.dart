@@ -30,6 +30,8 @@ class StaffListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.staffTitle)),
       floatingActionButton: FloatingActionButton.extended(
+        // Unique tag: every shell tab stays alive with its own FAB.
+        heroTag: 'staff-fab',
         onPressed: () => context.push(AppRoutes.staffNew),
         icon: const Icon(Icons.person_add_alt),
         label: Text(l10n.staffAdd),
