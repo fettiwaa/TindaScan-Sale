@@ -4,7 +4,7 @@ description: >-
   Scanning for Small Sari-Sari Stores.
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.9.2
