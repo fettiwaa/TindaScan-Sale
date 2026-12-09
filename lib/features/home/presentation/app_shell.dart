@@ -7,6 +7,8 @@ import 'package:tindascan/core/l10n/l10n.dart';
 import 'package:tindascan/core/theme/app_tokens.dart';
 import 'package:tindascan/features/alerts/application/alert_providers.dart';
 import 'package:tindascan/features/auth/application/session_providers.dart';
+import 'package:tindascan/features/dashboard/application/dashboard_providers.dart';
+import 'package:tindascan/features/products/application/product_providers.dart';
 
 /// Shell branch indexes (see `app_router.dart`).
 abstract final class ShellBranch {
@@ -97,6 +99,7 @@ class AppShell extends ConsumerWidget {
       // Tapping the current tab again returns to its first screen.
       shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
       if (isOwner) ref.invalidate(lowStockCountProvider);
+      _refreshBranchData(ref, branch);
     }
 
     Widget icon(_Destination d, {required bool filled}) {
@@ -155,5 +158,19 @@ class AppShell extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Shell branches stay alive, so their one-shot queries would otherwise
+  /// keep showing data from before the latest sale until the app restarts.
+  /// Refetching when a tab opens also picks up sales from other phones.
+  void _refreshBranchData(WidgetRef ref, int branch) {
+    switch (branch) {
+      case ShellBranch.dashboard:
+        ref
+          ..invalidate(dashboardStatsProvider)
+          ..invalidate(lowestStockProvider);
+      case ShellBranch.products:
+        ref.invalidate(productListProvider);
+    }
   }
 }

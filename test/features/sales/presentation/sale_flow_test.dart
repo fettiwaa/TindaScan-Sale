@@ -172,6 +172,53 @@ void main() {
     expect(find.byKey(const Key('nav-${ShellBranch.more}')), findsNothing);
   });
 
+  // Regression: tabs stay alive in the shell, so Products and Dashboard kept
+  // showing pre-sale data until the app was restarted.
+  testWidgets('products and dashboard show a new sale when their tab opens', (
+    tester,
+  ) async {
+    final db = FakeFirebaseFirestore();
+    await seedStore(db, testOwner);
+    final productId = await FirestoreProductRepository(
+      db,
+    ).createProduct(product(), by: testOwner);
+    await pumpStoreApp(tester, db, owner: true);
+
+    // Both tabs load their data before the sale.
+    await pumpUntil(tester, find.text("Today's sales"));
+    await tester.tap(find.byKey(const Key('nav-${ShellBranch.products}')));
+    await pumpUntil(tester, find.text('10 in stock'));
+
+    await tester.tap(find.byKey(const Key('nav-${ShellBranch.sell}')));
+    await pumpUntil(tester, find.byKey(const Key('sell-search')));
+    await addBySearch(tester, 'pancit', productId);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('charge-button')));
+    await pumpUntil(tester, find.byKey(const Key('tendered-field')));
+    await tester.enterText(find.byKey(const Key('tendered-field')), '20');
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('confirm-sale')));
+    await pumpUntil(tester, find.byKey(const Key('new-sale')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.ensureVisible(find.byKey(const Key('new-sale')));
+    await tester.tap(find.byKey(const Key('new-sale')));
+    await pumpUntil(tester, find.byKey(const Key('sell-search')));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const Key('nav-${ShellBranch.products}')));
+    await pumpUntil(tester, find.text('9 in stock'));
+
+    await tester.tap(find.byKey(const Key('nav-${ShellBranch.dashboard}')));
+    await settle(tester, const Duration(seconds: 2));
+    await pumpUntil(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('today-sales')),
+        matching: find.text('₱16.00'),
+      ),
+    );
+  });
+
   testWidgets('owner lands on the dashboard with a low-stock badge', (
     tester,
   ) async {
