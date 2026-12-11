@@ -14,6 +14,7 @@ import 'package:tindascan/core/widgets/form_controls.dart';
 import 'package:tindascan/core/widgets/form_page.dart';
 import 'package:tindascan/core/widgets/message_banner.dart';
 import 'package:tindascan/core/widgets/primary_button.dart';
+import 'package:tindascan/core/widgets/segment_label.dart';
 import 'package:tindascan/core/widgets/state_views.dart';
 import 'package:tindascan/core/widgets/stock_pill.dart';
 import 'package:tindascan/features/products/application/product_providers.dart';
@@ -170,17 +171,17 @@ class _StockAdjustFormState extends ConsumerState<StockAdjustForm> {
             ButtonSegment(
               value: AdjustmentMode.restock,
               icon: const Icon(Symbols.add_rounded),
-              label: Text(l10n.stockTypeRestock),
+              label: SegmentLabel(l10n.stockTypeRestock),
             ),
             ButtonSegment(
               value: AdjustmentMode.spoilage,
               icon: const Icon(Symbols.remove_rounded),
-              label: Text(l10n.stockTypeSpoilage),
+              label: SegmentLabel(l10n.stockTypeSpoilage),
             ),
             ButtonSegment(
               value: AdjustmentMode.correction,
               icon: const Icon(Symbols.tune_rounded),
-              label: Text(l10n.stockTypeAdjustment),
+              label: SegmentLabel(l10n.stockTypeAdjustment),
             ),
           ],
           selected: {_mode},

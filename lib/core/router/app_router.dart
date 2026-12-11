@@ -55,6 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => build(state),
       );
 
+  // A session refresh (e.g. the phone coming back online) rebuilds pushed
+  // pages without their `extra`, so the open receipt keeps its last Sale.
+  Sale? shownReceipt;
+
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
@@ -106,10 +110,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: rootNavigatorKey,
                     redirect: (_, state) =>
                         state.extra is Sale ? null : AppRoutes.sell,
-                    pageBuilder: (_, state) => slideUpPage<void>(
-                      key: state.pageKey,
-                      child: ReceiptScreen(sale: state.extra! as Sale),
-                    ),
+                    pageBuilder: (_, state) {
+                      final extra = state.extra;
+                      if (extra is Sale) shownReceipt = extra;
+                      return slideUpPage<void>(
+                        key: state.pageKey,
+                        child: ReceiptScreen(sale: shownReceipt!),
+                      );
+                    },
                   ),
                 ],
               ),

@@ -15,6 +15,7 @@ import 'package:tindascan/core/widgets/feedback_ui.dart';
 import 'package:tindascan/core/widgets/form_controls.dart';
 import 'package:tindascan/core/widgets/message_banner.dart';
 import 'package:tindascan/core/widgets/primary_button.dart';
+import 'package:tindascan/core/widgets/segment_label.dart';
 import 'package:tindascan/core/widgets/state_views.dart';
 import 'package:tindascan/features/auth/domain/auth_validators.dart';
 import 'package:tindascan/features/auth/presentation/auth_field_messages.dart';
@@ -90,17 +91,17 @@ class _DevicePreferences extends ConsumerWidget {
                     ButtonSegment(
                       value: ThemeMode.system,
                       icon: const Icon(Symbols.brightness_auto_rounded),
-                      label: Text(l10n.settingsThemeSystem),
+                      label: SegmentLabel(l10n.settingsThemeSystem),
                     ),
                     ButtonSegment(
                       value: ThemeMode.light,
                       icon: const Icon(Symbols.light_mode_rounded),
-                      label: Text(l10n.settingsThemeLight),
+                      label: SegmentLabel(l10n.settingsThemeLight),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
                       icon: const Icon(Symbols.dark_mode_rounded),
-                      label: Text(l10n.settingsThemeDark),
+                      label: SegmentLabel(l10n.settingsThemeDark),
                     ),
                   ],
                   selected: {prefs.themeMode},

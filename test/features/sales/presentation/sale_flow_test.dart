@@ -113,6 +113,35 @@ void main() {
     );
   });
 
+  testWidgets('receipt stays open when the session refreshes', (tester) async {
+    // Regression: when the phone came back online the profile re-emitted,
+    // the router refreshed and the receipt page lost its Sale (red screen).
+    final db = FakeFirebaseFirestore();
+    await seedStore(db, testStaff);
+    final productId = await FirestoreProductRepository(
+      db,
+    ).createProduct(product(), by: testOwner);
+
+    await pumpStoreApp(tester, db, owner: false);
+    await pumpUntil(tester, find.byKey(const Key('sell-search')));
+    await addBySearch(tester, 'pancit', productId);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('charge-button')));
+    await pumpUntil(tester, find.byKey(const Key('tendered-field')));
+    await tester.enterText(find.byKey(const Key('tendered-field')), '20');
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('confirm-sale')));
+    await pumpUntil(tester, find.byKey(const Key('new-sale')));
+
+    await db.collection(FirestorePaths.users).doc(testStaff.uid).update({
+      UserFields.name: 'Juan Dela Cruz',
+    });
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sale complete'), findsOneWidget);
+  });
+
   testWidgets('cannot add more than the available stock', (tester) async {
     final db = FakeFirebaseFirestore();
     await seedStore(db, testStaff);

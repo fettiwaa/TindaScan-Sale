@@ -68,7 +68,9 @@ class ReceiptScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(Gaps.lg, 0, Gaps.lg, Gaps.lg),
               children: [
-                SuccessCheck(semanticLabel: l10n.receiptSaleComplete),
+                Center(
+                  child: SuccessCheck(semanticLabel: l10n.receiptSaleComplete),
+                ),
                 const SizedBox(height: Gaps.sm),
                 Text(
                   l10n.receiptSaleComplete,

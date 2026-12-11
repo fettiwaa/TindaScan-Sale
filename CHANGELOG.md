@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed (11 Dec 2026)
+- The receipt no longer crashes with a red error screen when the session refreshes while it is open (for example, when the phone comes back online after an offline sale).
+- The receipt's success check mark is a circle again instead of a stretched oval.
+- Segmented-button labels ("Correction", "Maliwanag") shrink to fit instead of breaking mid-word on narrow phones.
+
 ### Changed (toolchain)
 - Flutter 3.41.9 in CI (was 3.35.4); contributors need Flutter 3.41+. The `meta` dependency override is removed (no longer needed). Only SDK-pinned transitive packages changed in `pubspec.lock`.
 - Goldens regenerated: Flutter 3.41's colour utilities derive slightly different on-container text tones from the seed colour; layouts are unchanged.
